@@ -116,7 +116,21 @@ const onDetailVisibility = (value: boolean) => {
   }
 };
 
-const onRowClick = (event: { data: HostRecord }) => {
+const isInteractiveTarget = (target: EventTarget | undefined): boolean => {
+  if (!(target instanceof Element)) {
+    return false;
+  }
+  return (
+    target.closest(
+      "button, a, input, select, textarea, label, [role='checkbox'], .p-checkbox",
+    ) !== null
+  );
+};
+
+const onRowClick = (event: { data: HostRecord; originalEvent?: Event }) => {
+  if (isInteractiveTarget(event.originalEvent?.target ?? undefined)) {
+    return;
+  }
   openDetail(event.data);
 };
 
