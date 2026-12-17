@@ -137,7 +137,7 @@ When **Scope only** is enabled, hostnames are checked against `sdk.scope.getAll(
      - Non-weak marker without a matching service CNAME → **Medium** (Review only; never Confirmed).
      - Weak/collision-prone markers, `requiresCname` markers and status-only fallbacks are ignored unless the CNAME chain matches that service. Status-only fallbacks are at most **Low** (Review).
    - **Dangling CNAME** — a non-weak service CNAME matches a service suffix and the target has no address, but the target does not qualify for the high-confidence NXDOMAIN rule. **Medium** (Review; **Low** with wildcard DNS).
-   - Any dangling CNAME whose target has no address but does not match a recognized service is flagged for **Review**.
+   - Any dangling CNAME whose external target has no address but does not match a recognized service is flagged for **Review**. CNAME targets that stay inside the host's own registrable domain (for example `www.example.com → missing.example.com`) are noted but stay **Clean**, because they are internal DNS hygiene issues rather than external takeover leads.
 5. Wildcard DNS downgrades confidence by one level, so high-confidence matches become Review rather than Confirmed.
 6. Host status mapping:
    - `Confirmed` (internal status `vulnerable`) — top match has **High** confidence.

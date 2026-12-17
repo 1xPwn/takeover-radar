@@ -12,6 +12,7 @@ import { err, ok } from "shared";
 
 import type { StoreRepository } from "../repositories/db";
 import type { BackendSDK } from "../types";
+import { registrableZone } from "../utils/hosts";
 
 import { loadConfig } from "./config";
 import { emptyDns, resolveHostDns, type WildcardCache } from "./doh";
@@ -55,6 +56,7 @@ const describeError = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
 const evaluateHost = (
+  host: string,
   dns: HostDns,
   probes: ProbeResult[],
   services: ServiceFingerprint[],
@@ -187,16 +189,32 @@ const evaluateHost = (
       confidenceWeight(right.confidence) - confidenceWeight(left.confidence),
   );
 
+  const finalCnameTarget =
+    dns.cnameChain[dns.cnameChain.length - 1] ?? dns.cnameChain[0];
+  const externalCnameTarget =
+    finalCnameTarget !== undefined &&
+    finalCnameTarget.includes(".") &&
+    registrableZone(finalCnameTarget) !== registrableZone(host);
   const danglingCname =
     matches.length === 0 &&
     dnsAvailable &&
     dns.cnameChain.length > 0 &&
-    dns.targetNxdomain;
-  if (danglingCname) {
-    const target =
-      dns.cnameChain[dns.cnameChain.length - 1] ?? dns.cnameChain[0];
+    dns.targetNxdomain &&
+    externalCnameTarget;
+  if (danglingCname && finalCnameTarget !== undefined) {
     notes.push(
-      `CNAME points to ${target ?? "an unknown target"}, which does not resolve, but no high-confidence service match was found.`,
+      `CNAME points to ${finalCnameTarget}, which does not resolve, but no high-confidence service match was found.`,
+    );
+  } else if (
+    matches.length === 0 &&
+    dnsAvailable &&
+    dns.cnameChain.length > 0 &&
+    dns.targetNxdomain &&
+    finalCnameTarget !== undefined &&
+    !externalCnameTarget
+  ) {
+    notes.push(
+      `CNAME points to ${finalCnameTarget}, which does not resolve, but the target stays inside this host's registrable domain and is not an external takeover lead.`,
     );
   }
 
@@ -348,7 +366,13 @@ export class ScannerEngine {
     const unresolved = dnsAvailable && dns.addresses.length === 0;
     const probes = unresolved ? [] : await probeHost(this.sdk, host, config);
 
-    const evaluation = evaluateHost(dns, probes, this.fingerprints, config);
+    const evaluation = evaluateHost(
+      host,
+      dns,
+      probes,
+      this.fingerprints,
+      config,
+    );
 
     const allProbesFailed =
       probes.length > 0 &&
