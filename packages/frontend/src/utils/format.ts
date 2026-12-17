@@ -12,7 +12,7 @@ export const statusLabel = (status: HostStatus): string => {
     case "review":
       return "Review";
     case "vulnerable":
-      return "Vulnerable";
+      return "Confirmed";
     case "error":
       return "Error";
   }
@@ -72,7 +72,7 @@ export const serviceStatusLabel = (status: ServiceStatus): string =>
 export const matchKindLabel = (kind: MatchKind): string => {
   switch (kind) {
     case "nxdomain-cname":
-      return "Dangling CNAME (NXDOMAIN)";
+      return "Dangling CNAME (target does not resolve)";
     case "dangling-cname":
       return "Dangling CNAME";
     case "http-fingerprint":

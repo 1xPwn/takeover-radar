@@ -215,7 +215,7 @@ const stats = computed<
       tone: "default",
     },
     {
-      label: "Vulnerable",
+      label: "Confirmed",
       value: current.vulnerable,
       icon: "fa-triangle-exclamation",
       tone: current.vulnerable > 0 ? "danger" : "default",

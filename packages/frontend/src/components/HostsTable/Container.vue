@@ -44,7 +44,7 @@ let clearTimer: number | undefined;
 
 const statusOptions: { label: string; value: "all" | HostStatus }[] = [
   { label: "All statuses", value: "all" },
-  { label: "Vulnerable", value: "vulnerable" },
+  { label: "Confirmed", value: "vulnerable" },
   { label: "Review", value: "review" },
   { label: "Clean", value: "clean" },
   { label: "Unscanned", value: "unscanned" },

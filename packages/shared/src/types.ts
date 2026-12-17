@@ -116,6 +116,8 @@ export type ServiceFingerprint = {
   httpStatus?: number;
   nxdomain: boolean;
   weakFingerprint: boolean;
+  requiresCname?: boolean;
+  statusFallback?: boolean;
   docs?: string;
   remediation: string;
 };

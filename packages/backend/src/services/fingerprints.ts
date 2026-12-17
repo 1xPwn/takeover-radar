@@ -11,6 +11,7 @@ type FingerprintMatch = {
   probe: ProbeResult;
   fingerprint: string;
   snippet: string;
+  statusFallback: boolean;
 };
 
 const escapeRegExp = (value: string): string =>
@@ -51,6 +52,8 @@ const parseService = (value: unknown): ServiceFingerprint | undefined => {
     httpStatus: typeof raw.httpStatus === "number" ? raw.httpStatus : undefined,
     nxdomain: raw.nxdomain === true,
     weakFingerprint: raw.weakFingerprint === true,
+    requiresCname: raw.requiresCname === true ? true : undefined,
+    statusFallback: raw.statusFallback === true ? true : undefined,
     docs: typeof raw.docs === "string" ? raw.docs : undefined,
     remediation: raw.remediation,
   };
@@ -143,6 +146,12 @@ export const findFingerprintMatch = (
   probes: ProbeResult[],
   cnameTarget?: string,
 ): FingerprintMatch | undefined => {
+  // Generic or collision-prone markers are only meaningful when the DNS
+  // already points at this service. Without that context they are guesswork.
+  const needsCname = service.weakFingerprint || service.requiresCname === true;
+  if (needsCname && cnameTarget === undefined) {
+    return undefined;
+  }
   for (const probe of probes) {
     if (probe.probe.status === undefined) {
       continue;
@@ -155,19 +164,27 @@ export const findFingerprintMatch = (
           probe,
           fingerprint: marker,
           snippet: excerptAround(text, found.index, found.length),
+          statusFallback: false,
         };
       }
     }
-    if (
-      cnameTarget !== undefined &&
-      service.httpStatus !== undefined &&
-      probe.probe.status === service.httpStatus &&
-      service.fingerprints.length === 0
-    ) {
+  }
+
+  // Status-only evidence is weaker and only used when the DNS chain already
+  // points at the service and no textual marker matched any probe.
+  if (cnameTarget === undefined || service.httpStatus === undefined) {
+    return undefined;
+  }
+  if (service.fingerprints.length > 0 && service.statusFallback !== true) {
+    return undefined;
+  }
+  for (const probe of probes) {
+    if (probe.probe.status === service.httpStatus) {
       return {
         probe,
         fingerprint: `HTTP ${service.httpStatus}`,
         snippet: probe.probe.title ?? "",
+        statusFallback: true,
       };
     }
   }

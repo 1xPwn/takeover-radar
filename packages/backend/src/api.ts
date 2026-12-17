@@ -52,6 +52,16 @@ const getServices = (sdk: BackendSDK): Promise<Services> => {
 const failure = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
+const fetchScopes = async (sdk: BackendSDK) => {
+  try {
+    return await sdk.scope.getAll();
+  } catch (error) {
+    throw new Error(
+      `Could not read Caido scope. Open or create a project in Caido and try again (${failure(error)}).`,
+    );
+  }
+};
+
 const newHostRecord = (
   host: string,
   source: HostSource,
@@ -145,7 +155,7 @@ export const importFromHistory = async (
   try {
     const { repo } = await getServices(sdk);
     const config = await loadConfig(repo);
-    const scopes = await sdk.scope.getAll();
+    const scopes = config.scopeOnly ? await fetchScopes(sdk) : [];
     const history = await collectHistoryHosts(sdk, config.scopeOnly, scopes);
 
     const existing = new Set(
@@ -241,7 +251,7 @@ export const startScan = async (
 
     let skipped = 0;
     if (config.scopeOnly) {
-      const scopes = await sdk.scope.getAll();
+      const scopes = await fetchScopes(sdk);
       if (scopes.length > 0) {
         const filtered = targets.filter((record) =>
           isHostInScope(record.host, scopes),

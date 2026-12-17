@@ -3,7 +3,10 @@
     "id": "aws-elastic-beanstalk",
     "service": "AWS Elastic Beanstalk",
     "status": "vulnerable",
-    "cnameSuffixes": ["elasticbeanstalk.com", "*.elasticbeanstalk.com"],
+    "cnameSuffixes": [
+      "elasticbeanstalk.com",
+      "*.elasticbeanstalk.com"
+    ],
     "fingerprints": [],
     "nxdomain": true,
     "weakFingerprint": false,
@@ -20,7 +23,9 @@
       "s3-website-*.amazonaws.com",
       "s3-website.*.amazonaws.com"
     ],
-    "fingerprints": ["The specified bucket does not exist"],
+    "fingerprints": [
+      "The specified bucket does not exist"
+    ],
     "nxdomain": false,
     "weakFingerprint": false,
     "docs": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/WebsiteHosting.html",
@@ -30,8 +35,13 @@
     "id": "agile-crm",
     "service": "Agile CRM",
     "status": "vulnerable",
-    "cnameSuffixes": ["agilecrm.com", "*.agilecrm.com"],
-    "fingerprints": ["Sorry, this page is no longer available."],
+    "cnameSuffixes": [
+      "agilecrm.com",
+      "*.agilecrm.com"
+    ],
+    "fingerprints": [
+      "Sorry, this page is no longer available."
+    ],
     "nxdomain": false,
     "weakFingerprint": true,
     "remediation": "Remove the CNAME record or claim the domain inside Agile CRM."
@@ -40,8 +50,13 @@
     "id": "airee",
     "service": "Airee.ru",
     "status": "vulnerable",
-    "cnameSuffixes": ["airee.ru", "*.airee.ru"],
-    "fingerprints": ["Сервис Айри.рф не оплачен"],
+    "cnameSuffixes": [
+      "airee.ru",
+      "*.airee.ru"
+    ],
+    "fingerprints": [
+      "Сервис Айри.рф не оплачен"
+    ],
     "nxdomain": false,
     "weakFingerprint": false,
     "remediation": "Remove the CNAME record or renew the service at Airee.ru."
@@ -50,8 +65,13 @@
     "id": "anima",
     "service": "Anima",
     "status": "vulnerable",
-    "cnameSuffixes": ["animaapp.io", "*.animaapp.io"],
-    "fingerprints": ["The page you were looking for does not exist."],
+    "cnameSuffixes": [
+      "animaapp.io",
+      "*.animaapp.io"
+    ],
+    "fingerprints": [
+      "The page you were looking for does not exist."
+    ],
     "nxdomain": false,
     "weakFingerprint": true,
     "docs": "https://docs.animaapp.com/v1/launchpad/08-custom-domain.html",
@@ -61,8 +81,13 @@
     "id": "bitbucket",
     "service": "Bitbucket",
     "status": "vulnerable",
-    "cnameSuffixes": ["bitbucket.io", "*.bitbucket.io"],
-    "fingerprints": ["Repository not found"],
+    "cnameSuffixes": [
+      "bitbucket.io",
+      "*.bitbucket.io"
+    ],
+    "fingerprints": [
+      "Repository not found"
+    ],
     "nxdomain": false,
     "weakFingerprint": true,
     "remediation": "Remove the CNAME record or create the Bitbucket repository for the domain."
@@ -72,9 +97,11 @@
     "service": "Campaign Monitor",
     "status": "vulnerable",
     "cnameSuffixes": [],
-    "fingerprints": ["Trying to access your account?"],
+    "fingerprints": [
+      "Trying to access your account?"
+    ],
     "nxdomain": false,
-    "weakFingerprint": false,
+    "weakFingerprint": true,
     "docs": "https://help.campaignmonitor.com/custom-domain-names",
     "remediation": "Remove the dangling DNS record or reconnect the domain in Campaign Monitor."
   },
@@ -82,7 +109,11 @@
     "id": "canny",
     "service": "Canny",
     "status": "vulnerable",
-    "cnameSuffixes": [],
+    "cnameSuffixes": [
+      "cname.canny.io",
+      "*.canny.io",
+      "canny.io"
+    ],
     "fingerprints": [
       "There is no such company. Did you enter the right URL?"
     ],
@@ -95,7 +126,9 @@
     "service": "DigitalOcean",
     "status": "vulnerable",
     "cnameSuffixes": [],
-    "fingerprints": ["Domain uses DO name servers with no records in DO."],
+    "fingerprints": [
+      "Domain uses DO name servers with no records in DO."
+    ],
     "nxdomain": false,
     "weakFingerprint": false,
     "remediation": "Remove the delegation to DigitalOcean name servers or add the domain in DigitalOcean."
@@ -104,7 +137,10 @@
     "id": "discourse",
     "service": "Discourse",
     "status": "vulnerable",
-    "cnameSuffixes": ["trydiscourse.com", "*.trydiscourse.com"],
+    "cnameSuffixes": [
+      "trydiscourse.com",
+      "*.trydiscourse.com"
+    ],
     "fingerprints": [],
     "nxdomain": true,
     "weakFingerprint": false,
@@ -114,8 +150,13 @@
     "id": "gemfury",
     "service": "Gemfury",
     "status": "vulnerable",
-    "cnameSuffixes": ["furyns.com", "*.furyns.com"],
-    "fingerprints": ["404: This page could not be found."],
+    "cnameSuffixes": [
+      "furyns.com",
+      "*.furyns.com"
+    ],
+    "fingerprints": [
+      "404: This page could not be found."
+    ],
     "nxdomain": false,
     "weakFingerprint": true,
     "remediation": "Remove the dangling CNAME record or claim the domain in Gemfury."
@@ -124,9 +165,17 @@
     "id": "getresponse",
     "service": "GetResponse",
     "status": "vulnerable",
-    "cnameSuffixes": [],
+    "cnameSuffixes": [
+      "gr8.com",
+      "*.gr8.com",
+      "subscribemenow.com",
+      "*.subscribemenow.com",
+      "getresponsepages.com",
+      "*.getresponsepages.com"
+    ],
     "fingerprints": [
-      "With GetResponse Landing Pages, lead generation has never been easier"
+      "With GetResponse Landing Pages, lead generation has never been easier",
+      "Cette landing page n'est plus disponible"
     ],
     "nxdomain": false,
     "weakFingerprint": false,
@@ -136,8 +185,15 @@
     "id": "ghost",
     "service": "Ghost",
     "status": "vulnerable",
-    "cnameSuffixes": ["ghost.io", "*.ghost.io"],
-    "fingerprints": ["Failed to resolve DNS path for this host"],
+    "cnameSuffixes": [
+      "ghost.io",
+      "*.ghost.io"
+    ],
+    "fingerprints": [
+      "Failed to resolve DNS path for this host",
+      "error.ghost.org",
+      "offline.ghost.org"
+    ],
     "nxdomain": false,
     "weakFingerprint": false,
     "remediation": "Remove the dangling CNAME record or connect the site in Ghost(Pro)."
@@ -146,8 +202,13 @@
     "id": "hatenablog",
     "service": "Hatena Blog",
     "status": "vulnerable",
-    "cnameSuffixes": ["hatenablog.com", "*.hatenablog.com"],
-    "fingerprints": ["404 Blog is not found"],
+    "cnameSuffixes": [
+      "hatenablog.com",
+      "*.hatenablog.com"
+    ],
+    "fingerprints": [
+      "404 Blog is not found"
+    ],
     "nxdomain": false,
     "weakFingerprint": false,
     "remediation": "Remove the dangling CNAME record or open the blog at Hatena Blog."
@@ -156,8 +217,13 @@
     "id": "helpjuice",
     "service": "Help Juice",
     "status": "vulnerable",
-    "cnameSuffixes": ["helpjuice.com", "*.helpjuice.com"],
-    "fingerprints": ["We could not find what you're looking for."],
+    "cnameSuffixes": [
+      "helpjuice.com",
+      "*.helpjuice.com"
+    ],
+    "fingerprints": [
+      "We could not find what you're looking for."
+    ],
     "nxdomain": false,
     "weakFingerprint": true,
     "docs": "https://help.helpjuice.com/en_US/using-your-custom-domain/how-to-set-up-a-custom-domain",
@@ -167,8 +233,13 @@
     "id": "helpscout",
     "service": "Help Scout",
     "status": "vulnerable",
-    "cnameSuffixes": ["helpscoutdocs.com", "*.helpscoutdocs.com"],
-    "fingerprints": ["No settings were found for this company:"],
+    "cnameSuffixes": [
+      "helpscoutdocs.com",
+      "*.helpscoutdocs.com"
+    ],
+    "fingerprints": [
+      "No settings were found for this company:"
+    ],
     "nxdomain": false,
     "weakFingerprint": false,
     "docs": "https://docs.helpscout.net/article/42-setup-custom-domain",
@@ -178,19 +249,31 @@
     "id": "helprace",
     "service": "Helprace",
     "status": "vulnerable",
-    "cnameSuffixes": ["helprace.com", "*.helprace.com"],
-    "fingerprints": [],
+    "cnameSuffixes": [
+      "helprace.com",
+      "*.helprace.com"
+    ],
+    "fingerprints": [
+      "Alias not configured!",
+      "Admin of this Helprace account needs to set up domain alias"
+    ],
     "httpStatus": 301,
     "nxdomain": false,
     "weakFingerprint": true,
-    "remediation": "Remove the dangling CNAME record or claim the portal in Helprace."
+    "remediation": "Remove the dangling CNAME record or claim the portal in Helprace.",
+    "statusFallback": true
   },
   {
     "id": "jetbrains-youtrack",
     "service": "JetBrains YouTrack Cloud",
     "status": "vulnerable",
-    "cnameSuffixes": ["youtrack.cloud", "*.youtrack.cloud"],
-    "fingerprints": ["is not a registered InCloud YouTrack"],
+    "cnameSuffixes": [
+      "youtrack.cloud",
+      "*.youtrack.cloud"
+    ],
+    "fingerprints": [
+      "is not a registered InCloud YouTrack"
+    ],
     "nxdomain": false,
     "weakFingerprint": false,
     "docs": "https://www.jetbrains.com/help/youtrack/incloud/Domain-Settings.html",
@@ -200,12 +283,18 @@
     "id": "launchrock",
     "service": "LaunchRock",
     "status": "vulnerable",
-    "cnameSuffixes": ["launchrock.com", "*.launchrock.com"],
-    "fingerprints": [],
+    "cnameSuffixes": [
+      "launchrock.com",
+      "*.launchrock.com"
+    ],
+    "fingerprints": [
+      "It looks like you may have taken a wrong turn somewhere."
+    ],
     "httpStatus": 500,
     "nxdomain": false,
     "weakFingerprint": true,
-    "remediation": "Remove the dangling CNAME record or reclaim the LaunchRock page."
+    "remediation": "Remove the dangling CNAME record or reclaim the LaunchRock page.",
+    "statusFallback": true
   },
   {
     "id": "microsoft-azure",
@@ -260,7 +349,10 @@
     "service": "Pantheon",
     "status": "vulnerable",
     "cnameSuffixes": [],
-    "fingerprints": ["404 error unknown site!"],
+    "fingerprints": [
+      "404 error unknown site!",
+      "The gods are wise, but do not know of the site which you seek."
+    ],
     "nxdomain": false,
     "weakFingerprint": false,
     "docs": "https://pantheon.io/docs/guides/domains/custom-domains",
@@ -271,7 +363,9 @@
     "service": "Pingdom",
     "status": "vulnerable",
     "cnameSuffixes": [],
-    "fingerprints": ["Sorry, couldn't find the status page"],
+    "fingerprints": [
+      "Sorry, couldn't find the status page"
+    ],
     "nxdomain": false,
     "weakFingerprint": false,
     "docs": "https://help.pingdom.com/hc/en-us/articles/205386171-Public-Status-Page",
@@ -281,9 +375,13 @@
     "id": "readme",
     "service": "ReadMe.io",
     "status": "vulnerable",
-    "cnameSuffixes": ["readme.io", "*.readme.io"],
+    "cnameSuffixes": [
+      "readme.io",
+      "*.readme.io"
+    ],
     "fingerprints": [
-      "The creators of this project are still working on making everything perfect!"
+      "The creators of this project are still working on making everything perfect!",
+      "Project doesnt exist... yet!"
     ],
     "nxdomain": false,
     "weakFingerprint": false,
@@ -293,9 +391,12 @@
     "id": "readthedocs",
     "service": "Read the Docs",
     "status": "vulnerable",
-    "cnameSuffixes": [],
+    "cnameSuffixes": [
+      "readthedocs.io",
+      "*.readthedocs.io"
+    ],
     "fingerprints": [
-      "The link you have followed or the URL that you entered does not exist."
+      "unknown to Read the Docs"
     ],
     "nxdomain": false,
     "weakFingerprint": false,
@@ -305,7 +406,12 @@
     "id": "smartjobboard",
     "service": "SmartJobBoard",
     "status": "vulnerable",
-    "cnameSuffixes": [],
+    "cnameSuffixes": [
+      "smartjobboard.com",
+      "*.smartjobboard.com",
+      "mysmartjobboard.com",
+      "*.mysmartjobboard.com"
+    ],
     "fingerprints": [
       "This job board website is either expired or its domain name is invalid."
     ],
@@ -318,8 +424,13 @@
     "id": "strikingly",
     "service": "Strikingly",
     "status": "vulnerable",
-    "cnameSuffixes": ["strikinglydns.com", "*.strikinglydns.com"],
-    "fingerprints": ["PAGE NOT FOUND."],
+    "cnameSuffixes": [
+      "strikinglydns.com",
+      "*.strikinglydns.com"
+    ],
+    "fingerprints": [
+      "PAGE NOT FOUND."
+    ],
     "nxdomain": false,
     "weakFingerprint": true,
     "remediation": "Remove the dangling CNAME record or claim the site in Strikingly."
@@ -328,8 +439,13 @@
     "id": "surge",
     "service": "Surge.sh",
     "status": "vulnerable",
-    "cnameSuffixes": ["surge.sh", "*.surge.sh"],
-    "fingerprints": ["project not found"],
+    "cnameSuffixes": [
+      "surge.sh",
+      "*.surge.sh"
+    ],
+    "fingerprints": [
+      "project not found"
+    ],
     "nxdomain": false,
     "weakFingerprint": true,
     "docs": "https://surge.sh/help/adding-a-custom-domain",
@@ -339,8 +455,13 @@
     "id": "surveysparrow",
     "service": "SurveySparrow",
     "status": "vulnerable",
-    "cnameSuffixes": ["surveysparrow.com", "*.surveysparrow.com"],
-    "fingerprints": ["Account not found."],
+    "cnameSuffixes": [
+      "surveysparrow.com",
+      "*.surveysparrow.com"
+    ],
+    "fingerprints": [
+      "Account not found."
+    ],
     "nxdomain": false,
     "weakFingerprint": true,
     "docs": "https://help.surveysparrow.com/custom-domain",
@@ -355,7 +476,9 @@
       "*.uberflip.com",
       "read.uberflip.com"
     ],
-    "fingerprints": ["The URL you've accessed does not provide a hub."],
+    "fingerprints": [
+      "The URL you've accessed does not provide a hub."
+    ],
     "nxdomain": false,
     "weakFingerprint": false,
     "docs": "https://help.uberflip.com/hc/en-us/articles/360018786372-Custom-Domain-Set-up-Your-Hub-on-a-Subdomain",
@@ -365,8 +488,12 @@
     "id": "uptimerobot",
     "service": "UptimeRobot",
     "status": "vulnerable",
-    "cnameSuffixes": ["stats.uptimerobot.com"],
-    "fingerprints": ["page not found"],
+    "cnameSuffixes": [
+      "stats.uptimerobot.com"
+    ],
+    "fingerprints": [
+      "page not found"
+    ],
     "nxdomain": false,
     "weakFingerprint": true,
     "remediation": "Remove the dangling CNAME record or create the status page in UptimeRobot."
@@ -375,8 +502,13 @@
     "id": "wordpress",
     "service": "WordPress.com",
     "status": "vulnerable",
-    "cnameSuffixes": ["wordpress.com", "*.wordpress.com"],
-    "fingerprints": ["Do you want to register *.wordpress.com?"],
+    "cnameSuffixes": [
+      "wordpress.com",
+      "*.wordpress.com"
+    ],
+    "fingerprints": [
+      "Do you want to register *.wordpress.com?"
+    ],
     "nxdomain": false,
     "weakFingerprint": false,
     "remediation": "Remove the dangling CNAME record or claim the site on WordPress.com."
@@ -385,7 +517,10 @@
     "id": "worksites",
     "service": "Worksites",
     "status": "vulnerable",
-    "cnameSuffixes": ["worksites.net", "*.worksites.net"],
+    "cnameSuffixes": [
+      "worksites.net",
+      "*.worksites.net"
+    ],
     "fingerprints": [
       "Hello! Sorry, but the website you&rsquo;re looking for doesn&rsquo;t exist."
     ],
@@ -397,8 +532,16 @@
     "id": "github-pages",
     "service": "GitHub Pages",
     "status": "edge",
-    "cnameSuffixes": ["github.io", "*.github.io"],
-    "fingerprints": ["There isn't a GitHub Pages site here."],
+    "cnameSuffixes": [
+      "github.io",
+      "*.github.io"
+    ],
+    "fingerprints": [
+      "There isn't a GitHub Pages site here.",
+      "For root URLs (like http://example.com/) you must provide an index.html file",
+      "The site configured at this address does not contain the requested file.",
+      "For root URLs (like <code>http://example.com/</code>)"
+    ],
     "nxdomain": false,
     "weakFingerprint": false,
     "docs": "https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site",
@@ -414,7 +557,9 @@
       "herokudns.com",
       "*.herokudns.com"
     ],
-    "fingerprints": ["No such app"],
+    "fingerprints": [
+      "No such app"
+    ],
     "nxdomain": false,
     "weakFingerprint": true,
     "remediation": "Remove the dangling CNAME record or create the Heroku app for the domain."
@@ -429,7 +574,9 @@
       "netlify.com",
       "*.netlify.com"
     ],
-    "fingerprints": ["Not Found - Request ID:"],
+    "fingerprints": [
+      "Not Found - Request ID:"
+    ],
     "nxdomain": false,
     "weakFingerprint": true,
     "remediation": "Remove the dangling CNAME record or add the domain to a Netlify site you own."
@@ -446,7 +593,9 @@
       "now.sh",
       "*.now.sh"
     ],
-    "fingerprints": ["DEPLOYMENT_NOT_FOUND."],
+    "fingerprints": [
+      "DEPLOYMENT_NOT_FOUND."
+    ],
     "nxdomain": false,
     "weakFingerprint": false,
     "docs": "https://vercel.com/docs/domains/working-with-domains/add-a-domain",
@@ -456,8 +605,13 @@
     "id": "shopify",
     "service": "Shopify",
     "status": "edge",
-    "cnameSuffixes": ["myshopify.com", "*.myshopify.com"],
-    "fingerprints": ["Sorry, this shop is currently unavailable."],
+    "cnameSuffixes": [
+      "myshopify.com",
+      "*.myshopify.com"
+    ],
+    "fingerprints": [
+      "Sorry, this shop is currently unavailable."
+    ],
     "nxdomain": false,
     "weakFingerprint": true,
     "remediation": "Remove the dangling CNAME record or connect the domain to a Shopify store you own."
@@ -483,9 +637,13 @@
     "id": "wix",
     "service": "Wix",
     "status": "edge",
-    "cnameSuffixes": ["wixsite.com", "*.wixsite.com"],
+    "cnameSuffixes": [
+      "wixsite.com",
+      "*.wixsite.com"
+    ],
     "fingerprints": [
-      "Looks Like This Domain Isn't Connected To A Website Yet!"
+      "Looks Like This Domain Isn't Connected To A Website Yet!",
+      "ConnectYourDomain Error | Wix.com"
     ],
     "nxdomain": false,
     "weakFingerprint": false,
@@ -495,8 +653,14 @@
     "id": "intercom",
     "service": "Intercom",
     "status": "edge",
-    "cnameSuffixes": ["intercom.help", "*.intercom.help"],
-    "fingerprints": ["Uh oh. That page doesn't exist."],
+    "cnameSuffixes": [
+      "intercom.help",
+      "*.intercom.help"
+    ],
+    "fingerprints": [
+      "Uh oh. That page doesn't exist.",
+      "This page is reserved for artistic dogs."
+    ],
     "nxdomain": false,
     "weakFingerprint": true,
     "docs": "https://www.intercom.com/help/en/articles/657-how-do-i-add-a-custom-domain-to-my-help-center",
@@ -506,7 +670,10 @@
     "id": "tumblr",
     "service": "Tumblr",
     "status": "edge",
-    "cnameSuffixes": ["tumblr.com", "*.tumblr.com"],
+    "cnameSuffixes": [
+      "tumblr.com",
+      "*.tumblr.com"
+    ],
     "fingerprints": [
       "Whatever you were looking for doesn't currently exist at this address"
     ],
@@ -519,8 +686,16 @@
     "id": "tilda",
     "service": "Tilda",
     "status": "edge",
-    "cnameSuffixes": ["tilda.ws", "*.tilda.ws", "tilda.cc", "*.tilda.cc"],
-    "fingerprints": ["Please renew your subscription"],
+    "cnameSuffixes": [
+      "tilda.ws",
+      "*.tilda.ws",
+      "tilda.cc",
+      "*.tilda.cc"
+    ],
+    "fingerprints": [
+      "Please renew your subscription",
+      "Please go to the site settings and put the domain name in the Domain tab."
+    ],
     "nxdomain": false,
     "weakFingerprint": true,
     "remediation": "Remove the dangling CNAME record or renew the site in Tilda."
@@ -529,8 +704,13 @@
     "id": "landingi",
     "service": "Landingi",
     "status": "edge",
-    "cnameSuffixes": ["landingi.com", "*.landingi.com"],
-    "fingerprints": ["It looks like you're lost..."],
+    "cnameSuffixes": [
+      "landingi.com",
+      "*.landingi.com"
+    ],
+    "fingerprints": [
+      "It looks like you're lost..."
+    ],
     "nxdomain": false,
     "weakFingerprint": true,
     "remediation": "Remove the dangling CNAME record or claim the landing page in Landingi."
@@ -539,8 +719,13 @@
     "id": "frontify",
     "service": "Frontify",
     "status": "edge",
-    "cnameSuffixes": ["frontify.com", "*.frontify.com"],
-    "fingerprints": ["Oops… looks like you got lost"],
+    "cnameSuffixes": [
+      "frontify.com",
+      "*.frontify.com"
+    ],
+    "fingerprints": [
+      "Oops… looks like you got lost"
+    ],
     "nxdomain": false,
     "weakFingerprint": false,
     "remediation": "Remove the dangling CNAME record or claim the brand portal in Frontify."
@@ -549,10 +734,535 @@
     "id": "mashery",
     "service": "Mashery",
     "status": "edge",
-    "cnameSuffixes": ["mashery.com", "*.mashery.com"],
-    "fingerprints": ["Unrecognized domain"],
+    "cnameSuffixes": [
+      "mashery.com",
+      "*.mashery.com"
+    ],
+    "fingerprints": [
+      "Unrecognized domain"
+    ],
     "nxdomain": false,
     "weakFingerprint": true,
     "remediation": "Remove the dangling CNAME record or register the API portal in Mashery."
+  },
+  {
+    "id": "aftership",
+    "service": "AfterShip",
+    "status": "vulnerable",
+    "cnameSuffixes": [
+      "aftership.com",
+      "*.aftership.com"
+    ],
+    "fingerprints": [
+      "Oops.</h2><p class=\"text-muted text-tight\">The page you're looking for doesn't exist."
+    ],
+    "nxdomain": false,
+    "weakFingerprint": false,
+    "remediation": "Remove the dangling CNAME record or reconnect the tracking page in AfterShip."
+  },
+  {
+    "id": "aha",
+    "service": "Aha!",
+    "status": "vulnerable",
+    "cnameSuffixes": [
+      "aha.io",
+      "*.aha.io"
+    ],
+    "fingerprints": [
+      "There is no portal here ... sending you back to Aha!"
+    ],
+    "nxdomain": false,
+    "weakFingerprint": false,
+    "remediation": "Remove the dangling CNAME record or claim the knowledge base portal in Aha!"
+  },
+  {
+    "id": "announcekit",
+    "service": "AnnounceKit",
+    "status": "edge",
+    "cnameSuffixes": [
+      "announcekit.app",
+      "*.announcekit.app",
+      "announcekit.co",
+      "*.announcekit.co"
+    ],
+    "fingerprints": [
+      "Error 404 - AnnounceKit"
+    ],
+    "nxdomain": false,
+    "weakFingerprint": false,
+    "remediation": "Remove the dangling CNAME record or claim the changelog project in AnnounceKit."
+  },
+  {
+    "id": "bigcartel",
+    "service": "Big Cartel",
+    "status": "vulnerable",
+    "cnameSuffixes": [
+      "bigcartel.com",
+      "*.bigcartel.com"
+    ],
+    "fingerprints": [
+      "<h1>Oops! We couldn&#8217;t find that page.</h1>"
+    ],
+    "nxdomain": false,
+    "weakFingerprint": false,
+    "remediation": "Remove the dangling CNAME record or create the store for the domain in Big Cartel."
+  },
+  {
+    "id": "cargo",
+    "service": "Cargo",
+    "status": "vulnerable",
+    "cnameSuffixes": [
+      "cargo.site",
+      "*.cargo.site",
+      "cargocollective.com",
+      "*.cargocollective.com"
+    ],
+    "fingerprints": [
+      "If you're moving your domain away from Cargo you must make this configuration through your registrar's DNS control panel."
+    ],
+    "nxdomain": false,
+    "weakFingerprint": false,
+    "remediation": "Remove the dangling CNAME record or connect the custom domain in Cargo."
+  },
+  {
+    "id": "cargocollective",
+    "service": "Cargo Collective",
+    "status": "vulnerable",
+    "cnameSuffixes": [
+      "cargocollective.com",
+      "*.cargocollective.com"
+    ],
+    "fingerprints": [
+      "<div class=\"notfound\">"
+    ],
+    "nxdomain": false,
+    "weakFingerprint": true,
+    "remediation": "Remove the dangling CNAME record or claim the portfolio in Cargo Collective."
+  },
+  {
+    "id": "clever-cloud",
+    "service": "Clever Cloud",
+    "status": "vulnerable",
+    "cnameSuffixes": [
+      "clever-cloud.com",
+      "*.clever-cloud.com"
+    ],
+    "fingerprints": [
+      "The application you're trying to access doesn't seem to exist"
+    ],
+    "nxdomain": false,
+    "weakFingerprint": false,
+    "remediation": "Remove the dangling CNAME record or create the application in Clever Cloud."
+  },
+  {
+    "id": "flexbe",
+    "service": "Flexbe",
+    "status": "vulnerable",
+    "cnameSuffixes": [
+      "flexbe.com",
+      "*.flexbe.com"
+    ],
+    "fingerprints": [
+      "Domain not configured"
+    ],
+    "nxdomain": false,
+    "weakFingerprint": true,
+    "remediation": "Remove the dangling CNAME record or claim the landing page in Flexbe.",
+    "requiresCname": true
+  },
+  {
+    "id": "framer",
+    "service": "Framer",
+    "status": "edge",
+    "cnameSuffixes": [
+      "framer.com",
+      "*.framer.com",
+      "framer.app",
+      "*.framer.app",
+      "framer.website",
+      "*.framer.website"
+    ],
+    "fingerprints": [
+      "Site Not Found | Framer"
+    ],
+    "nxdomain": false,
+    "weakFingerprint": false,
+    "remediation": "Remove the dangling CNAME record or publish the site for the domain in Framer."
+  },
+  {
+    "id": "gitbook",
+    "service": "GitBook",
+    "status": "edge",
+    "cnameSuffixes": [
+      "gitbook.io",
+      "*.gitbook.io",
+      "gitbook.com",
+      "*.gitbook.com",
+      "gitbook.site",
+      "*.gitbook.site"
+    ],
+    "fingerprints": [
+      "If you need specifics, here's the error"
+    ],
+    "nxdomain": false,
+    "weakFingerprint": false,
+    "remediation": "Remove the dangling CNAME record or claim the documentation space in GitBook."
+  },
+  {
+    "id": "gohire",
+    "service": "GoHire",
+    "status": "vulnerable",
+    "cnameSuffixes": [
+      "gohire.io",
+      "*.gohire.io",
+      "gohire.com",
+      "*.gohire.com"
+    ],
+    "fingerprints": [
+      "You may have followed an invalid link or the job you are looking for has been archived"
+    ],
+    "nxdomain": false,
+    "weakFingerprint": false,
+    "remediation": "Remove the dangling CNAME record or recreate the job board in GoHire."
+  },
+  {
+    "id": "greatpages",
+    "service": "GreatPages",
+    "status": "vulnerable",
+    "cnameSuffixes": [
+      "greatpages.com.br",
+      "*.greatpages.com.br"
+    ],
+    "fingerprints": [
+      "Página não encontrada (Erro 404)"
+    ],
+    "nxdomain": false,
+    "weakFingerprint": true,
+    "remediation": "Remove the dangling CNAME record or claim the page in GreatPages."
+  },
+  {
+    "id": "helpdocs",
+    "service": "HelpDocs",
+    "status": "vulnerable",
+    "cnameSuffixes": [
+      "helpdocs.io",
+      "*.helpdocs.io",
+      "helpdocs.com",
+      "*.helpdocs.com"
+    ],
+    "fingerprints": [
+      "You've tried to access an account/page that does not exist"
+    ],
+    "nxdomain": false,
+    "weakFingerprint": false,
+    "remediation": "Remove the dangling CNAME record or claim the knowledge base in HelpDocs."
+  },
+  {
+    "id": "jazzhr",
+    "service": "JazzHR",
+    "status": "vulnerable",
+    "cnameSuffixes": [
+      "jazzhr.com",
+      "*.jazzhr.com"
+    ],
+    "fingerprints": [
+      "This account no longer active"
+    ],
+    "nxdomain": false,
+    "weakFingerprint": true,
+    "remediation": "Remove the dangling CNAME record or recreate the job board account in JazzHR."
+  },
+  {
+    "id": "leadpages",
+    "service": "Leadpages",
+    "status": "edge",
+    "cnameSuffixes": [
+      "leadpages.net",
+      "*.leadpages.net",
+      "leadpages.com",
+      "*.leadpages.com"
+    ],
+    "fingerprints": [
+      "This page couldn't be found, so let's get you turned around!"
+    ],
+    "nxdomain": false,
+    "weakFingerprint": false,
+    "remediation": "Remove the dangling CNAME record or claim the landing page in Leadpages."
+  },
+  {
+    "id": "meteor",
+    "service": "Meteor Galaxy",
+    "status": "vulnerable",
+    "cnameSuffixes": [
+      "meteorapp.com",
+      "*.meteorapp.com",
+      "galaxy.meteor.com"
+    ],
+    "fingerprints": [
+      "No applications registered for host '"
+    ],
+    "nxdomain": false,
+    "weakFingerprint": false,
+    "remediation": "Remove the dangling CNAME record or deploy the application in Meteor Galaxy."
+  },
+  {
+    "id": "pagewiz",
+    "service": "Pagewiz",
+    "status": "vulnerable",
+    "cnameSuffixes": [
+      "pagewiz.com",
+      "*.pagewiz.com"
+    ],
+    "fingerprints": [
+      "Start Your New Landing Page Now!"
+    ],
+    "nxdomain": false,
+    "weakFingerprint": true,
+    "remediation": "Remove the dangling CNAME record or claim the landing page in Pagewiz."
+  },
+  {
+    "id": "proposify",
+    "service": "Proposify",
+    "status": "vulnerable",
+    "cnameSuffixes": [
+      "proposify.com",
+      "*.proposify.com",
+      "proposify.biz",
+      "*.proposify.biz"
+    ],
+    "fingerprints": [
+      "If you need immediate assistance, please contact <a href=\"mailto:support@proposify.biz"
+    ],
+    "nxdomain": false,
+    "weakFingerprint": false,
+    "remediation": "Remove the dangling CNAME record or claim the proposal in Proposify."
+  },
+  {
+    "id": "redirect-pizza",
+    "service": "Redirect.pizza",
+    "status": "edge",
+    "cnameSuffixes": [
+      "redirect.pizza",
+      "*.redirect.pizza"
+    ],
+    "fingerprints": [
+      "Unable to redirect"
+    ],
+    "nxdomain": false,
+    "weakFingerprint": true,
+    "remediation": "Remove the dangling CNAME record or claim the redirect domain in Redirect.pizza."
+  },
+  {
+    "id": "shortio",
+    "service": "Short.io",
+    "status": "vulnerable",
+    "cnameSuffixes": [
+      "short.io",
+      "*.short.io"
+    ],
+    "fingerprints": [
+      "This domain is not configured on Short.io"
+    ],
+    "nxdomain": false,
+    "weakFingerprint": false,
+    "remediation": "Remove the dangling CNAME record or configure the custom domain in Short.io."
+  },
+  {
+    "id": "simplebooklet",
+    "service": "Simplebooklet",
+    "status": "vulnerable",
+    "cnameSuffixes": [
+      "simplebooklet.com",
+      "*.simplebooklet.com"
+    ],
+    "fingerprints": [
+      "We can't find this <a href=\"https://simplebooklet.com"
+    ],
+    "nxdomain": false,
+    "weakFingerprint": false,
+    "remediation": "Remove the dangling CNAME record or claim the booklet in Simplebooklet."
+  },
+  {
+    "id": "smugmug",
+    "service": "SmugMug",
+    "status": "vulnerable",
+    "cnameSuffixes": [
+      "smugmug.com",
+      "*.smugmug.com"
+    ],
+    "fingerprints": [
+      "{\"text\":\"Page Not Found\""
+    ],
+    "nxdomain": false,
+    "weakFingerprint": false,
+    "remediation": "Remove the dangling CNAME record or create the SmugMug site for the domain.",
+    "requiresCname": true
+  },
+  {
+    "id": "softr",
+    "service": "Softr",
+    "status": "edge",
+    "cnameSuffixes": [
+      "softr.io",
+      "*.softr.io",
+      "softr.app",
+      "*.softr.app",
+      "softr.space",
+      "*.softr.space"
+    ],
+    "fingerprints": [
+      "The application you were looking for was built on Softr"
+    ],
+    "nxdomain": false,
+    "weakFingerprint": false,
+    "remediation": "Remove the dangling CNAME record or claim the application in Softr."
+  },
+  {
+    "id": "sprintful",
+    "service": "Sprintful",
+    "status": "vulnerable",
+    "cnameSuffixes": [
+      "sprintful.com",
+      "*.sprintful.com"
+    ],
+    "fingerprints": [
+      "The user account associated with this calendar has been deactivated.",
+      "This domain name does not have a default page configured."
+    ],
+    "nxdomain": false,
+    "weakFingerprint": false,
+    "remediation": "Remove the dangling CNAME record or claim the calendar in Sprintful."
+  },
+  {
+    "id": "squadcast",
+    "service": "Squadcast",
+    "status": "edge",
+    "cnameSuffixes": [
+      "squadcast.com",
+      "*.squadcast.com",
+      "squadcast.fm",
+      "*.squadcast.fm"
+    ],
+    "fingerprints": [
+      "There doesn’t seem to be an active status page associated with this URL.",
+      "There doesn't seem to be an active status page associated with this URL."
+    ],
+    "nxdomain": false,
+    "weakFingerprint": false,
+    "remediation": "Remove the dangling CNAME record or claim the status page in Squadcast."
+  },
+  {
+    "id": "tave",
+    "service": "Tave",
+    "status": "vulnerable",
+    "cnameSuffixes": [
+      "tave.com",
+      "*.tave.com"
+    ],
+    "fingerprints": [
+      "<h1>Error 404: Page Not Found</h1>"
+    ],
+    "nxdomain": false,
+    "weakFingerprint": true,
+    "remediation": "Remove the dangling CNAME record or claim the site in Tave."
+  },
+  {
+    "id": "teamwork",
+    "service": "Teamwork",
+    "status": "edge",
+    "cnameSuffixes": [
+      "teamwork.com",
+      "*.teamwork.com",
+      "teamwork.com.au",
+      "*.teamwork.com.au"
+    ],
+    "fingerprints": [
+      "Oops - We didn't find your site."
+    ],
+    "nxdomain": false,
+    "weakFingerprint": false,
+    "remediation": "Remove the dangling CNAME record or claim the site in Teamwork."
+  },
+  {
+    "id": "uptime-betterstack",
+    "service": "Better Stack Uptime",
+    "status": "vulnerable",
+    "cnameSuffixes": [
+      "betterstack.com",
+      "*.betterstack.com",
+      "betterstack.co",
+      "*.betterstack.co"
+    ],
+    "fingerprints": [
+      "You are being <a href=\"https://uptime.betterstack.com\">redirected</a>."
+    ],
+    "nxdomain": false,
+    "weakFingerprint": false,
+    "remediation": "Remove the dangling CNAME record or recreate the status page in Better Stack Uptime."
+  },
+  {
+    "id": "vend",
+    "service": "Vend",
+    "status": "vulnerable",
+    "cnameSuffixes": [
+      "vendhq.com",
+      "*.vendhq.com",
+      "vend.com",
+      "*.vend.com"
+    ],
+    "fingerprints": [
+      "Looks like you've traveled too far into cyberspace."
+    ],
+    "nxdomain": false,
+    "weakFingerprint": false,
+    "remediation": "Remove the dangling CNAME record or claim the store in Vend."
+  },
+  {
+    "id": "wasabi",
+    "service": "Wasabi",
+    "status": "vulnerable",
+    "cnameSuffixes": [
+      "wasabisys.com",
+      "*.wasabisys.com",
+      "s3.wasabisys.com"
+    ],
+    "fingerprints": [
+      "The specified bucket does not exist"
+    ],
+    "nxdomain": false,
+    "weakFingerprint": false,
+    "remediation": "Remove the dangling CNAME record or create the Wasabi bucket matching the hostname.",
+    "requiresCname": true
+  },
+  {
+    "id": "wishpond",
+    "service": "Wishpond",
+    "status": "vulnerable",
+    "cnameSuffixes": [
+      "wishpond.com",
+      "*.wishpond.com"
+    ],
+    "fingerprints": [
+      "Oops! There isn’t a Wishpond Campaign published to this page.",
+      "Oops! There isn't a Wishpond Campaign published to this page."
+    ],
+    "nxdomain": false,
+    "weakFingerprint": false,
+    "remediation": "Remove the dangling CNAME record or claim the campaign in Wishpond."
+  },
+  {
+    "id": "wufoo",
+    "service": "Wufoo",
+    "status": "vulnerable",
+    "cnameSuffixes": [
+      "wufoo.com",
+      "*.wufoo.com"
+    ],
+    "fingerprints": [
+      "Hmmm....something is not right."
+    ],
+    "nxdomain": false,
+    "weakFingerprint": true,
+    "remediation": "Remove the dangling CNAME record or create the form for the domain in Wufoo."
   }
 ]

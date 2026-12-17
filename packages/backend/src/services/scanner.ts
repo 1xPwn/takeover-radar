@@ -74,15 +74,29 @@ const evaluateHost = (
       "Wildcard DNS resolves for this zone; confidence was reduced by one level.",
     );
   }
-  const unresolved =
-    config.dnsEnabled &&
-    dns.error === undefined &&
-    (dns.nxdomain || dns.targetNxdomain);
-  if (unresolved) {
-    notes.push("HTTP probe skipped because the hostname does not resolve.");
-  }
 
   const dnsAvailable = config.dnsEnabled && dns.error === undefined;
+  const unresolved = dnsAvailable && dns.addresses.length === 0;
+  if (unresolved) {
+    if (dns.targetNxdomain) {
+      notes.push(
+        "HTTP probe skipped because the CNAME target does not resolve (NXDOMAIN or NODATA).",
+      );
+    } else if (dns.cnameChain.length > 0) {
+      notes.push(
+        "HTTP probe skipped because the CNAME target has no A/AAAA records.",
+      );
+    } else if (dns.nxdomain) {
+      notes.push(
+        "HTTP probe skipped because the hostname does not resolve (NXDOMAIN).",
+      );
+    } else {
+      notes.push(
+        "HTTP probe skipped because DNS returned no A/AAAA records (NODATA).",
+      );
+    }
+  }
+
   const matches: TakeoverMatch[] = [];
 
   for (const service of services) {
@@ -104,22 +118,23 @@ const evaluateHost = (
         serviceStatus: service.status,
         confidence,
         kind: "nxdomain-cname",
-        evidence: `CNAME points to ${cnameTarget}, which does not resolve. Unclaimed ${service.service} hostnames return NXDOMAIN.`,
+        evidence: `CNAME points to ${cnameTarget}, which has no A/AAAA records (NXDOMAIN or NODATA). Unclaimed ${service.service} hostnames do not resolve.`,
         cnameTarget,
         docs: service.docs,
         remediation: service.remediation,
       };
     } else if (fingerprintMatch !== undefined) {
       const status = fingerprintMatch.probe.probe.status;
-      const httpStatusOnly = service.fingerprints.length === 0;
       let confidence: Confidence;
-      if (cnameTarget !== undefined && !httpStatusOnly) {
-        confidence = service.weakFingerprint ? "medium" : "high";
+      if (fingerprintMatch.statusFallback) {
+        confidence = "low";
       } else if (cnameTarget !== undefined) {
-        confidence = "low";
-      } else if (service.weakFingerprint || httpStatusOnly) {
-        confidence = "low";
+        // Two independent signals line up: the DNS chain points at the
+        // service and the service returns its unclaimed-resource page.
+        confidence = service.weakFingerprint ? "medium" : "high";
       } else {
+        // A fingerprint without the matching CNAME is only a lead to review;
+        // weak/generic markers never reach this branch.
         confidence = "medium";
       }
       if (dns.wildcard) {
@@ -127,13 +142,16 @@ const evaluateHost = (
       }
       const snippet =
         fingerprintMatch.snippet !== "" ? `: ${fingerprintMatch.snippet}` : ".";
+      const evidence = fingerprintMatch.statusFallback
+        ? `HTTP probe to ${fingerprintMatch.probe.probe.url} returned expected status ${status ?? "unknown"} for an unclaimed ${service.service} hostname; CNAME confirms the service.`
+        : `HTTP probe to ${fingerprintMatch.probe.probe.url} (status ${status ?? "unknown"}) matched "${fingerprintMatch.fingerprint}"${snippet}`;
       match = {
         serviceId: service.id,
         service: service.service,
         serviceStatus: service.status,
         confidence,
         kind: "http-fingerprint",
-        evidence: `HTTP probe to ${fingerprintMatch.probe.probe.url} (status ${status ?? "unknown"}) matched "${fingerprintMatch.fingerprint}"${snippet}`,
+        evidence,
         fingerprint: fingerprintMatch.fingerprint,
         httpStatus: status,
         cnameTarget,
@@ -152,7 +170,7 @@ const evaluateHost = (
         serviceStatus: service.status,
         confidence,
         kind: "dangling-cname",
-        evidence: `CNAME points to ${cnameTarget}, which does not resolve. The hostname belongs to ${service.service}; verify whether it can be reclaimed.`,
+        evidence: `CNAME points to ${cnameTarget}, which has no A/AAAA records (NXDOMAIN or NODATA). The hostname belongs to ${service.service}; verify whether it can be reclaimed.`,
         cnameTarget,
         docs: service.docs,
         remediation: service.remediation,
@@ -178,7 +196,7 @@ const evaluateHost = (
     const target =
       dns.cnameChain[dns.cnameChain.length - 1] ?? dns.cnameChain[0];
     notes.push(
-      `CNAME points to ${target ?? "an unknown target"}, which does not resolve, but no known service fingerprint matched.`,
+      `CNAME points to ${target ?? "an unknown target"}, which does not resolve, but no high-confidence service match was found.`,
     );
   }
 
@@ -324,10 +342,10 @@ export class ScannerEngine {
     const dns = config.dnsEnabled
       ? await resolveHostDns(this.sdk, host, config, scan.wildcardCache)
       : emptyDns();
-    const unresolved =
-      config.dnsEnabled &&
-      dns.error === undefined &&
-      (dns.nxdomain || dns.targetNxdomain);
+    const dnsAvailable = config.dnsEnabled && dns.error === undefined;
+    // NXDOMAIN, NODATA and CNAME targets with no address all have no address
+    // to connect to; probing them only produces noisy connection errors.
+    const unresolved = dnsAvailable && dns.addresses.length === 0;
     const probes = unresolved ? [] : await probeHost(this.sdk, host, config);
 
     const evaluation = evaluateHost(dns, probes, this.fingerprints, config);
@@ -335,16 +353,16 @@ export class ScannerEngine {
     const allProbesFailed =
       probes.length > 0 &&
       probes.every((entry) => entry.probe.status === undefined);
+    const dnsIncomplete = config.dnsEnabled && dns.error !== undefined;
     let status: HostStatus = "clean";
     if (evaluation.matches.length > 0) {
+      // Only a high-confidence match is shown as confirmed; everything else
+      // stays in Review for a human to check.
       status =
         evaluation.matches[0]?.confidence === "high" ? "vulnerable" : "review";
     } else if (evaluation.danglingCname) {
       status = "review";
-    } else if (
-      allProbesFailed &&
-      (dns.error !== undefined || !config.dnsEnabled)
-    ) {
+    } else if (dnsIncomplete || allProbesFailed) {
       status = "error";
     }
 

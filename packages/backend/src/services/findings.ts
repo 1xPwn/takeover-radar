@@ -17,7 +17,7 @@ const REFERENCE_URL = "https://github.com/EdOverflow/can-i-take-over-xyz";
 const kindLabel = (kind: TakeoverMatch["kind"]): string => {
   switch (kind) {
     case "nxdomain-cname":
-      return "Dangling CNAME (target NXDOMAIN)";
+      return "Dangling CNAME (target does not resolve)";
     case "dangling-cname":
       return "Dangling CNAME";
     case "http-fingerprint":
