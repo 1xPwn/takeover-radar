@@ -14,7 +14,7 @@ import type { StoreRepository } from "../repositories/db";
 import type { BackendSDK } from "../types";
 
 import { loadConfig } from "./config";
-import { emptyDns, resolveHostDns } from "./doh";
+import { emptyDns, resolveHostDns, type WildcardCache } from "./doh";
 import {
   confidenceWeight,
   downgradeConfidence,
@@ -31,7 +31,7 @@ type ActiveScan = {
   cursor: number;
   cancelled: boolean;
   lastEmit: number;
-  wildcardCache: Map<string, boolean>;
+  wildcardCache: WildcardCache;
 };
 
 type Evaluation = {
@@ -92,7 +92,7 @@ const evaluateHost = (
     const cnameTarget = dnsAvailable
       ? findCnameTarget(service, dns.cnameChain)
       : undefined;
-    const fingerprintMatch = findFingerprintMatch(service, probes);
+    const fingerprintMatch = findFingerprintMatch(service, probes, cnameTarget);
 
     let match: TakeoverMatch | undefined;
 

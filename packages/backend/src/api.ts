@@ -131,7 +131,7 @@ export const addHosts = async (
     }
     return ok({
       added: fresh.length,
-      duplicates: parsed.valid.length - fresh.length,
+      duplicates: parsed.duplicates + (parsed.valid.length - fresh.length),
       invalid: parsed.invalid,
     });
   } catch (error) {

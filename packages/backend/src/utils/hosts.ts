@@ -125,6 +125,7 @@ export const normalizeHost = (input: string): string | undefined => {
 type ParsedHosts = {
   valid: string[];
   invalid: string[];
+  duplicates: number;
 };
 
 export const parseHostsInput = (input: string): ParsedHosts => {
@@ -136,6 +137,7 @@ export const parseHostsInput = (input: string): ParsedHosts => {
   const seen = new Set<string>();
   const invalid: string[] = [];
   const invalidSeen = new Set<string>();
+  let duplicates = 0;
 
   for (const token of tokens) {
     const normalized = normalizeHost(token);
@@ -146,13 +148,15 @@ export const parseHostsInput = (input: string): ParsedHosts => {
       }
       continue;
     }
-    if (!seen.has(normalized)) {
-      seen.add(normalized);
-      valid.push(normalized);
+    if (seen.has(normalized)) {
+      duplicates += 1;
+      continue;
     }
+    seen.add(normalized);
+    valid.push(normalized);
   }
 
-  return { valid, invalid };
+  return { valid, invalid, duplicates };
 };
 
 export const registrableZone = (host: string): string => {

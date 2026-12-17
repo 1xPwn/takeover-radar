@@ -198,11 +198,13 @@ const collectAddresses = (result: DohResult, type: number): string[] =>
     .filter((answer) => answer.type === type)
     .map((answer) => answer.data);
 
+export type WildcardCache = Map<string, boolean | Promise<boolean>>;
+
 const checkWildcard = async (
   sdk: BackendSDK,
   config: ScannerConfig,
   host: string,
-  cache: Map<string, boolean>,
+  cache: WildcardCache,
 ): Promise<boolean> => {
   const zone = registrableZone(host);
   const cached = cache.get(zone);
@@ -211,17 +213,19 @@ const checkWildcard = async (
   }
   const label = `tr-${Math.random().toString(36).slice(2, 10)}`;
   const probeHost = `${label}.${zone}`;
-  try {
-    const result = await queryDoh(sdk, config, probeHost, "A");
-    const resolved =
-      result.status === 0 &&
-      result.answers.some((answer) => answer.type === TYPE_A);
-    cache.set(zone, resolved);
-    return resolved;
-  } catch {
-    cache.set(zone, false);
-    return false;
-  }
+  const pending = (async (): Promise<boolean> => {
+    try {
+      const result = await queryDoh(sdk, config, probeHost, "A");
+      return (
+        result.status === 0 &&
+        result.answers.some((answer) => answer.type === TYPE_A)
+      );
+    } catch {
+      return false;
+    }
+  })();
+  cache.set(zone, pending);
+  return pending;
 };
 
 export const emptyDns = (): HostDns => ({
@@ -236,7 +240,7 @@ export const resolveHostDns = async (
   sdk: BackendSDK,
   host: string,
   config: ScannerConfig,
-  wildcardCache: Map<string, boolean>,
+  wildcardCache: WildcardCache,
 ): Promise<HostDns> => {
   if (!config.dnsEnabled) {
     return emptyDns();

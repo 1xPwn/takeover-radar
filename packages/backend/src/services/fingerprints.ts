@@ -82,10 +82,8 @@ const patternMatches = (pattern: string, target: string): boolean => {
     return false;
   }
   if (normalizedPattern.includes("*")) {
-    const regex = new RegExp(
-      `^${escapeRegExp(normalizedPattern).replace(/\*/g, ".*")}$`,
-      "i",
-    );
+    const escaped = escapeRegExp(normalizedPattern).replace(/\*/g, ".*");
+    const regex = new RegExp(`^(?:[a-z0-9_-]+\\.)*${escaped}$`, "i");
     return regex.test(normalizedTarget);
   }
   return (
@@ -143,6 +141,7 @@ const searchMarker = (
 export const findFingerprintMatch = (
   service: ServiceFingerprint,
   probes: ProbeResult[],
+  cnameTarget?: string,
 ): FingerprintMatch | undefined => {
   for (const probe of probes) {
     if (probe.probe.status === undefined) {
@@ -160,6 +159,7 @@ export const findFingerprintMatch = (
       }
     }
     if (
+      cnameTarget !== undefined &&
       service.httpStatus !== undefined &&
       probe.probe.status === service.httpStatus &&
       service.fingerprints.length === 0
