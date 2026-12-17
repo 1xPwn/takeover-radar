@@ -84,7 +84,7 @@ Host statuses:
 | `Clean` | Scan ran and found no takeover indicators |
 | `Review` | A lead needs manual verification — a dangling CNAME, a strong fingerprint without a matching service CNAME, a weak/status-only fingerprint with a matching CNAME, or a wildcard-downgraded match |
 | `Confirmed` | At least one high-confidence match was found: matching service CNAME plus a non-weak unclaimed-service fingerprint, or a matching CNAME whose target has no address (for services known to return NXDOMAIN for unclaimed hostnames). The API status identifier remains `vulnerable` |
-| `Error` | The host could not be fully evaluated: DNS lookup failed (even if HTTP still answered), or DNS was disabled, or the host resolved but every HTTP probe failed |
+| `Error` | No takeover match was found and the host could not be fully evaluated: DNS lookup failed, or every HTTP probe failed (including when DNS lookups are disabled) |
 
 > **Ethics and authorization:** only scan hostnames you own or have explicit permission to test. Takeover Radar is a detection aid — every match should be verified manually before you act on it. Follow the responsible-disclosure rules of the bug bounty program or asset owner involved.
 

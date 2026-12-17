@@ -1,10 +1,24 @@
 import type { HostRecord } from "shared";
 
 const escapeCsv = (value: string): string => {
-  if (/[",\n]/.test(value)) {
+  if (/[",\r\n]/.test(value)) {
     return `"${value.replace(/"/g, '""')}"`;
   }
   return value;
+};
+
+const csvCell = (value: string): string => {
+  const first = value.charAt(0);
+  const guarded =
+    first === "=" ||
+    first === "+" ||
+    first === "-" ||
+    first === "@" ||
+    first === "\t" ||
+    first === "\r"
+      ? `'${value}`
+      : value;
+  return escapeCsv(guarded);
 };
 
 const downloadText = (filename: string, content: string, mime: string) => {
@@ -69,7 +83,7 @@ export const exportHosts = (
     return;
   }
   const content = csvRows(records)
-    .map((row) => row.map(escapeCsv).join(","))
+    .map((row) => row.map(csvCell).join(","))
     .join("\n");
   downloadText(
     `takeover-radar-${stamp}.csv`,

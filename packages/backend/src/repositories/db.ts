@@ -1,7 +1,15 @@
-import type { HostRecord } from "shared";
+import type { HostDns, HostRecord, HostStatus } from "shared";
 import type { Database } from "sqlite";
 
 type Db = Database;
+
+const HOST_STATUSES: HostStatus[] = [
+  "unscanned",
+  "clean",
+  "review",
+  "vulnerable",
+  "error",
+];
 
 type HostRow = {
   data: string;
@@ -80,6 +88,21 @@ export class StoreRepository {
     );
   }
 
+  async updateHost(record: HostRecord): Promise<boolean> {
+    const statement = await this.db.prepare(
+      `UPDATE hosts
+       SET status = ?, last_scanned_at = ?, data = ?
+       WHERE host = ?`,
+    );
+    const result = await statement.run(
+      record.status,
+      record.lastScannedAt ?? null,
+      JSON.stringify(record),
+      record.host,
+    );
+    return result.changes > 0;
+  }
+
   async deleteHost(host: string): Promise<boolean> {
     const statement = await this.db.prepare(
       "SELECT host FROM hosts WHERE host = ?",
@@ -114,6 +137,31 @@ export class StoreRepository {
   }
 }
 
+const readStringList = (value: unknown): string[] =>
+  Array.isArray(value)
+    ? value.filter((entry): entry is string => typeof entry === "string")
+    : [];
+
+const parseHostStatus = (value: unknown): HostStatus =>
+  HOST_STATUSES.includes(value as HostStatus)
+    ? (value as HostStatus)
+    : "unscanned";
+
+const parseHostDns = (value: unknown): HostDns | undefined => {
+  if (typeof value !== "object" || value === null) {
+    return undefined;
+  }
+  const raw = value as Record<string, unknown>;
+  return {
+    cnameChain: readStringList(raw.cnameChain),
+    addresses: readStringList(raw.addresses),
+    nxdomain: raw.nxdomain === true,
+    targetNxdomain: raw.targetNxdomain === true,
+    wildcard: raw.wildcard === true,
+    error: typeof raw.error === "string" ? raw.error : undefined,
+  };
+};
+
 const parseHostRecord = (data: string): HostRecord | undefined => {
   try {
     const parsed = JSON.parse(data) as HostRecord;
@@ -128,12 +176,12 @@ const parseHostRecord = (data: string): HostRecord | undefined => {
       host: parsed.host,
       source: parsed.source === "history" ? "history" : "manual",
       addedAt: typeof parsed.addedAt === "number" ? parsed.addedAt : Date.now(),
-      status: parsed.status ?? "unscanned",
+      status: parseHostStatus(parsed.status),
       lastScannedAt:
         typeof parsed.lastScannedAt === "number"
           ? parsed.lastScannedAt
           : undefined,
-      dns: parsed.dns,
+      dns: parseHostDns(parsed.dns),
       http: Array.isArray(parsed.http) ? parsed.http : [],
       matches: Array.isArray(parsed.matches) ? parsed.matches : [],
       notes: Array.isArray(parsed.notes) ? parsed.notes : [],

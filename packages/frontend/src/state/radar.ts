@@ -23,6 +23,9 @@ export const applyScanProgress = (
   current: ScanProgress,
   incoming: ScanProgress,
 ): ScanProgress => {
+  if (incoming.startedAt < current.startedAt) {
+    return current;
+  }
   if (current.startedAt === incoming.startedAt) {
     if (incoming.state === "running" && current.state !== "running") {
       return current;
@@ -34,10 +37,23 @@ export const applyScanProgress = (
   return incoming;
 };
 
-const upsertHost = (record: HostRecord): void => {
+let hostsRefreshId = 0;
+let hostEventVersion = 0;
+const hostEventOverrides = new Map<
+  string,
+  { version: number; record: HostRecord }
+>();
+
+const updateHostRecord = (record: HostRecord): void => {
+  hostEventVersion += 1;
+  hostEventOverrides.set(record.host, {
+    version: hostEventVersion,
+    record,
+  });
   const index = hosts.value.findIndex((entry) => entry.host === record.host);
   if (index === -1) {
-    hosts.value = [...hosts.value, record];
+    // Ignore results for hosts that were removed while the event was in
+    // flight instead of resurrecting the row in the UI.
     return;
   }
   const next = [...hosts.value];
@@ -46,10 +62,25 @@ const upsertHost = (record: HostRecord): void => {
 };
 
 export const refreshHosts = async (sdk: FrontendSDK): Promise<void> => {
+  const refreshId = ++hostsRefreshId;
+  const eventVersion = hostEventVersion;
   const result = await sdk.backend.listHosts();
+  if (refreshId !== hostsRefreshId) {
+    return;
+  }
   if (result.kind === "Ok") {
-    hosts.value = result.value;
-    const known = new Set(result.value.map((entry) => entry.host));
+    const merged = new Map(
+      result.value.map((record) => [record.host, record] as const),
+    );
+    for (const [host, entry] of hostEventOverrides) {
+      if (entry.version > eventVersion && merged.has(host)) {
+        merged.set(host, entry.record);
+      }
+    }
+    hostEventOverrides.clear();
+    const next = [...merged.values()];
+    hosts.value = next;
+    const known = new Set(next.map((entry) => entry.host));
     selection.value = selection.value.filter((entry) => known.has(entry.host));
   }
 };
@@ -64,7 +95,7 @@ const refreshConfig = async (sdk: FrontendSDK): Promise<void> => {
 const refreshProgress = async (sdk: FrontendSDK): Promise<void> => {
   const result = await sdk.backend.getProgress();
   if (result.kind === "Ok") {
-    progress.value = result.value;
+    progress.value = applyScanProgress(progress.value, result.value);
   }
 };
 
@@ -78,7 +109,12 @@ export const refreshAll = async (sdk: FrontendSDK): Promise<void> => {
 
 export const wireRadarEvents = (sdk: FrontendSDK): void => {
   sdk.backend.onEvent("scan:progress", (value) => {
-    progress.value = value;
+    const next = applyScanProgress(progress.value, value);
+    const applied = next !== progress.value;
+    progress.value = next;
+    if (!applied) {
+      return;
+    }
     if (
       value.state === "completed" ||
       value.state === "cancelled" ||
@@ -92,7 +128,7 @@ export const wireRadarEvents = (sdk: FrontendSDK): void => {
   });
 
   sdk.backend.onEvent("scan:result", (record) => {
-    upsertHost(record);
+    updateHostRecord(record);
   });
 
   sdk.backend.onEvent("hosts:changed", () => {

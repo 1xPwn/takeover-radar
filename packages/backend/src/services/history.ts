@@ -19,11 +19,9 @@ const normalizeScopePattern = (raw: string): string | undefined => {
   if (at >= 0) {
     value = value.slice(at + 1);
   }
-  if (!value.startsWith("*.")) {
-    const colon = value.indexOf(":");
-    if (colon >= 0) {
-      value = value.slice(0, colon);
-    }
+  const colon = value.indexOf(":");
+  if (colon >= 0) {
+    value = value.slice(0, colon);
   }
   value = value.replace(/\.+$/, "");
   if (value.startsWith("*.")) {
@@ -85,8 +83,11 @@ export const collectHistoryHosts = async (
 
   let page = await buildQuery().execute();
   let visited = 0;
-  for (;;) {
+  while (visited < MAX_HISTORY_REQUESTS) {
     for (const item of page.items) {
+      if (visited >= MAX_HISTORY_REQUESTS) {
+        break;
+      }
       visited += 1;
       const host = normalizeHost(item.request.getHost());
       if (host === undefined || seen.has(host)) {

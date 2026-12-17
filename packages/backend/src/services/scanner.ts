@@ -1,6 +1,7 @@
 import type {
   Confidence,
   HostDns,
+  HostRecord,
   HostStatus,
   Result,
   ScannerConfig,
@@ -16,6 +17,7 @@ import { registrableZone } from "../utils/hosts";
 
 import { loadConfig } from "./config";
 import { emptyDns, resolveHostDns, type WildcardCache } from "./doh";
+import { findingDedupeKey } from "./findings";
 import {
   confidenceWeight,
   downgradeConfidence,
@@ -54,6 +56,38 @@ const idleProgress = (): ScanProgress => ({
 
 const describeError = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
+
+const resolveFindingState = async (
+  sdk: BackendSDK,
+  existing: HostRecord,
+  host: string,
+  topMatch: TakeoverMatch | undefined,
+): Promise<{ findingCreated: boolean; findingRequestId?: string }> => {
+  if (topMatch === undefined) {
+    return { findingCreated: false };
+  }
+  try {
+    const finding = await sdk.findings.get(
+      findingDedupeKey(host, topMatch.serviceId),
+    );
+    if (finding === undefined) {
+      return { findingCreated: false };
+    }
+    return {
+      findingCreated: true,
+      findingRequestId: finding.getRequestId(),
+    };
+  } catch {
+    const sameTop = existing.matches[0]?.serviceId === topMatch.serviceId;
+    if (sameTop && existing.findingCreated) {
+      return {
+        findingCreated: true,
+        findingRequestId: existing.findingRequestId,
+      };
+    }
+    return { findingCreated: false };
+  }
+};
 
 const evaluateHost = (
   host: string,
@@ -390,8 +424,13 @@ export class ScannerEngine {
       status = "error";
     }
 
-    const hasMatches = evaluation.matches.length > 0;
-    const updated = {
+    const findingState = await resolveFindingState(
+      this.sdk,
+      existing,
+      host,
+      evaluation.matches[0],
+    );
+    const updated: HostRecord = {
       ...existing,
       status,
       lastScannedAt: Date.now(),
@@ -399,10 +438,15 @@ export class ScannerEngine {
       http: probes.map((entry) => entry.probe),
       matches: evaluation.matches,
       notes: evaluation.notes,
-      findingCreated: hasMatches ? existing.findingCreated : false,
-      findingRequestId: hasMatches ? existing.findingRequestId : undefined,
+      findingCreated: findingState.findingCreated,
+      findingRequestId: findingState.findingRequestId,
     };
-    await this.repo.upsertHost(updated);
+    // The host may have been removed or cleared while DNS/HTTP work was in
+    // flight; never resurrect it from a stale scan snapshot.
+    const stored = await this.repo.updateHost(updated);
+    if (!stored) {
+      return;
+    }
 
     if (status === "vulnerable") {
       scan.progress.vulnerable += 1;

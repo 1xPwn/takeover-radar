@@ -218,7 +218,12 @@ const checkWildcard = async (
       const result = await queryDoh(sdk, config, probeHost, "A");
       return (
         result.status === 0 &&
-        result.answers.some((answer) => answer.type === TYPE_A)
+        result.answers.some(
+          (answer) =>
+            answer.type === TYPE_A ||
+            answer.type === TYPE_AAAA ||
+            answer.type === TYPE_CNAME,
+        )
       );
     } catch {
       return false;
