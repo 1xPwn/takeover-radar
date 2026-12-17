@@ -1,0 +1,384 @@
+import type {
+  Confidence,
+  HostDns,
+  HostStatus,
+  Result,
+  ScannerConfig,
+  ScanProgress,
+  ServiceFingerprint,
+  TakeoverMatch,
+} from "shared";
+import { err, ok } from "shared";
+
+import type { StoreRepository } from "../repositories/db";
+import type { BackendSDK } from "../types";
+
+import { loadConfig } from "./config";
+import { emptyDns, resolveHostDns } from "./doh";
+import {
+  confidenceWeight,
+  downgradeConfidence,
+  findCnameTarget,
+  findFingerprintMatch,
+} from "./fingerprints";
+import { probeHost, type ProbeResult } from "./probe";
+
+const PROGRESS_INTERVAL_MS = 100;
+
+type ActiveScan = {
+  progress: ScanProgress;
+  hosts: string[];
+  cursor: number;
+  cancelled: boolean;
+  lastEmit: number;
+  wildcardCache: Map<string, boolean>;
+};
+
+type Evaluation = {
+  matches: TakeoverMatch[];
+  notes: string[];
+  danglingCname: boolean;
+};
+
+const idleProgress = (): ScanProgress => ({
+  state: "idle",
+  total: 0,
+  done: 0,
+  vulnerable: 0,
+  review: 0,
+  errors: 0,
+  skipped: 0,
+  startedAt: 0,
+});
+
+const describeError = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error);
+
+const evaluateHost = (
+  dns: HostDns,
+  probes: ProbeResult[],
+  services: ServiceFingerprint[],
+  config: ScannerConfig,
+): Evaluation => {
+  const notes: string[] = [];
+  if (!config.dnsEnabled) {
+    notes.push(
+      "DNS lookups are disabled; CNAME and NXDOMAIN detection were skipped.",
+    );
+  }
+  if (dns.error !== undefined) {
+    notes.push(`DNS lookup failed: ${dns.error}`);
+  }
+  if (dns.wildcard) {
+    notes.push(
+      "Wildcard DNS resolves for this zone; confidence was reduced by one level.",
+    );
+  }
+  const unresolved =
+    config.dnsEnabled &&
+    dns.error === undefined &&
+    (dns.nxdomain || dns.targetNxdomain);
+  if (unresolved) {
+    notes.push("HTTP probe skipped because the hostname does not resolve.");
+  }
+
+  const dnsAvailable = config.dnsEnabled && dns.error === undefined;
+  const matches: TakeoverMatch[] = [];
+
+  for (const service of services) {
+    if (service.status === "edge" && !config.includeEdgeCases) {
+      continue;
+    }
+    const cnameTarget = dnsAvailable
+      ? findCnameTarget(service, dns.cnameChain)
+      : undefined;
+    const fingerprintMatch = findFingerprintMatch(service, probes);
+
+    let match: TakeoverMatch | undefined;
+
+    if (cnameTarget !== undefined && service.nxdomain && dns.targetNxdomain) {
+      const confidence: Confidence = dns.wildcard ? "medium" : "high";
+      match = {
+        serviceId: service.id,
+        service: service.service,
+        serviceStatus: service.status,
+        confidence,
+        kind: "nxdomain-cname",
+        evidence: `CNAME points to ${cnameTarget}, which does not resolve. Unclaimed ${service.service} hostnames return NXDOMAIN.`,
+        cnameTarget,
+        docs: service.docs,
+        remediation: service.remediation,
+      };
+    } else if (fingerprintMatch !== undefined) {
+      const status = fingerprintMatch.probe.probe.status;
+      const httpStatusOnly = service.fingerprints.length === 0;
+      let confidence: Confidence;
+      if (cnameTarget !== undefined && !httpStatusOnly) {
+        confidence = service.weakFingerprint ? "medium" : "high";
+      } else if (cnameTarget !== undefined) {
+        confidence = "low";
+      } else if (service.weakFingerprint || httpStatusOnly) {
+        confidence = "low";
+      } else {
+        confidence = "medium";
+      }
+      if (dns.wildcard) {
+        confidence = downgradeConfidence(confidence);
+      }
+      const snippet =
+        fingerprintMatch.snippet !== "" ? `: ${fingerprintMatch.snippet}` : ".";
+      match = {
+        serviceId: service.id,
+        service: service.service,
+        serviceStatus: service.status,
+        confidence,
+        kind: "http-fingerprint",
+        evidence: `HTTP probe to ${fingerprintMatch.probe.probe.url} (status ${status ?? "unknown"}) matched "${fingerprintMatch.fingerprint}"${snippet}`,
+        fingerprint: fingerprintMatch.fingerprint,
+        httpStatus: status,
+        cnameTarget,
+        docs: service.docs,
+        remediation: service.remediation,
+      };
+    } else if (
+      cnameTarget !== undefined &&
+      dns.targetNxdomain &&
+      !service.weakFingerprint
+    ) {
+      const confidence: Confidence = dns.wildcard ? "low" : "medium";
+      match = {
+        serviceId: service.id,
+        service: service.service,
+        serviceStatus: service.status,
+        confidence,
+        kind: "dangling-cname",
+        evidence: `CNAME points to ${cnameTarget}, which does not resolve. The hostname belongs to ${service.service}; verify whether it can be reclaimed.`,
+        cnameTarget,
+        docs: service.docs,
+        remediation: service.remediation,
+      };
+    }
+
+    if (match !== undefined) {
+      matches.push(match);
+    }
+  }
+
+  matches.sort(
+    (left, right) =>
+      confidenceWeight(right.confidence) - confidenceWeight(left.confidence),
+  );
+
+  const danglingCname =
+    matches.length === 0 &&
+    dnsAvailable &&
+    dns.cnameChain.length > 0 &&
+    dns.targetNxdomain;
+  if (danglingCname) {
+    const target =
+      dns.cnameChain[dns.cnameChain.length - 1] ?? dns.cnameChain[0];
+    notes.push(
+      `CNAME points to ${target ?? "an unknown target"}, which does not resolve, but no known service fingerprint matched.`,
+    );
+  }
+
+  const probeErrors = probes.filter((entry) => entry.probe.error !== undefined);
+  if (probes.length > 0 && probeErrors.length === probes.length) {
+    const first = probeErrors[0]?.probe.error;
+    notes.push(`HTTP probing failed: ${first ?? "unknown error"}`);
+  }
+
+  return { matches, notes, danglingCname };
+};
+
+export class ScannerEngine {
+  private sdk: BackendSDK;
+  private repo: StoreRepository;
+  private fingerprints: ServiceFingerprint[];
+  private scan: ActiveScan | undefined;
+  private busy = false;
+  private lastProgress: ScanProgress = idleProgress();
+
+  constructor(
+    sdk: BackendSDK,
+    repo: StoreRepository,
+    fingerprints: ServiceFingerprint[],
+  ) {
+    this.sdk = sdk;
+    this.repo = repo;
+    this.fingerprints = fingerprints;
+  }
+
+  isRunning(): boolean {
+    return this.scan?.progress.state === "running";
+  }
+
+  getProgress(): ScanProgress {
+    if (this.scan !== undefined) {
+      return { ...this.scan.progress };
+    }
+    return { ...this.lastProgress };
+  }
+
+  start(hosts: string[], skipped: number): Result<ScanProgress> {
+    if (this.busy || this.isRunning()) {
+      return err("A scan is already running");
+    }
+    if (hosts.length === 0) {
+      return err("No hosts to scan");
+    }
+    const progress: ScanProgress = {
+      state: "running",
+      total: hosts.length,
+      done: 0,
+      vulnerable: 0,
+      review: 0,
+      errors: 0,
+      skipped,
+      startedAt: Date.now(),
+    };
+    const scan: ActiveScan = {
+      progress,
+      hosts: [...hosts],
+      cursor: 0,
+      cancelled: false,
+      lastEmit: 0,
+      wildcardCache: new Map(),
+    };
+    this.scan = scan;
+    this.busy = true;
+    this.emit(scan, true);
+    void Promise.resolve().then(() => this.run(scan));
+    return ok({ ...progress });
+  }
+
+  cancel(): Result<void> {
+    const scan = this.scan;
+    if (scan === undefined || scan.progress.state !== "running") {
+      return err("No active scan");
+    }
+    scan.cancelled = true;
+    scan.progress.state = "cancelled";
+    this.emit(scan, true);
+    return ok(undefined);
+  }
+
+  private async run(scan: ActiveScan): Promise<void> {
+    try {
+      const config = await loadConfig(this.repo);
+      const workerCount = Math.min(
+        Math.max(1, config.concurrency),
+        scan.hosts.length,
+      );
+      const worker = async (): Promise<void> => {
+        for (;;) {
+          if (scan.cancelled) {
+            return;
+          }
+          const index = scan.cursor;
+          scan.cursor += 1;
+          const host = scan.hosts[index];
+          if (host === undefined) {
+            return;
+          }
+          scan.progress.currentHost = host;
+          try {
+            await this.scanOne(scan, host, config);
+          } catch (error) {
+            scan.progress.errors += 1;
+            this.sdk.console.warn(
+              `Takeover Radar: failed to scan ${host}: ${describeError(error)}`,
+            );
+          }
+          scan.progress.done += 1;
+          this.emit(scan);
+        }
+      };
+      await Promise.all(Array.from({ length: workerCount }, () => worker()));
+      scan.progress.state = scan.cancelled ? "cancelled" : "completed";
+    } catch (error) {
+      scan.progress.state = "failed";
+      scan.progress.error = describeError(error);
+      this.sdk.console.error(
+        `Takeover Radar: scan failed: ${scan.progress.error}`,
+      );
+    } finally {
+      scan.progress.currentHost = undefined;
+      scan.progress.finishedAt = Date.now();
+      this.emit(scan, true);
+      this.lastProgress = { ...scan.progress };
+      this.busy = false;
+    }
+  }
+
+  private async scanOne(
+    scan: ActiveScan,
+    host: string,
+    config: ScannerConfig,
+  ): Promise<void> {
+    const existing = await this.repo.getHost(host);
+    if (existing === undefined) {
+      return;
+    }
+
+    const dns = config.dnsEnabled
+      ? await resolveHostDns(this.sdk, host, config, scan.wildcardCache)
+      : emptyDns();
+    const unresolved =
+      config.dnsEnabled &&
+      dns.error === undefined &&
+      (dns.nxdomain || dns.targetNxdomain);
+    const probes = unresolved ? [] : await probeHost(this.sdk, host, config);
+
+    const evaluation = evaluateHost(dns, probes, this.fingerprints, config);
+
+    const allProbesFailed =
+      probes.length > 0 &&
+      probes.every((entry) => entry.probe.status === undefined);
+    let status: HostStatus = "clean";
+    if (evaluation.matches.length > 0) {
+      status =
+        evaluation.matches[0]?.confidence === "high" ? "vulnerable" : "review";
+    } else if (evaluation.danglingCname) {
+      status = "review";
+    } else if (
+      allProbesFailed &&
+      (dns.error !== undefined || !config.dnsEnabled)
+    ) {
+      status = "error";
+    }
+
+    const hasMatches = evaluation.matches.length > 0;
+    const updated = {
+      ...existing,
+      status,
+      lastScannedAt: Date.now(),
+      dns,
+      http: probes.map((entry) => entry.probe),
+      matches: evaluation.matches,
+      notes: evaluation.notes,
+      findingCreated: hasMatches ? existing.findingCreated : false,
+      findingRequestId: hasMatches ? existing.findingRequestId : undefined,
+    };
+    await this.repo.upsertHost(updated);
+
+    if (status === "vulnerable") {
+      scan.progress.vulnerable += 1;
+    } else if (status === "review") {
+      scan.progress.review += 1;
+    } else if (status === "error") {
+      scan.progress.errors += 1;
+    }
+
+    this.sdk.api.send("scan:result", updated);
+  }
+
+  private emit(scan: ActiveScan, force = false): void {
+    const now = Date.now();
+    if (!force && now - scan.lastEmit < PROGRESS_INTERVAL_MS) {
+      return;
+    }
+    scan.lastEmit = now;
+    this.sdk.api.send("scan:progress", { ...scan.progress });
+  }
+}

@@ -1,0 +1,14 @@
+node_modules
+dist
+.DS_Store
+mise.local.toml
+
+# Local agent tooling
+.agents/
+
+# Local build and signing artifacts
+takeover-radar-*-plugin.zip
+*.sig
+private_key.pem
+*.key
+.env
