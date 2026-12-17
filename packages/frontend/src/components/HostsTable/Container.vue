@@ -11,6 +11,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { HostDetailDialog } from "@/components/HostDetailDialog";
 import { useSDK } from "@/plugins/sdk";
 import {
+  applyScanProgress,
   hosts,
   isScanning,
   progress,
@@ -145,7 +146,7 @@ const startHostScan = async (host: string) => {
       sdk.window.showToast(result.error, { variant: "error" });
       return;
     }
-    progress.value = result.value;
+    progress.value = applyScanProgress(progress.value, result.value);
   } finally {
     startingHost.value = undefined;
   }

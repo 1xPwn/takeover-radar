@@ -19,6 +19,21 @@ export const progress = ref<ScanProgress>({
 
 export const isScanning = computed(() => progress.value.state === "running");
 
+export const applyScanProgress = (
+  current: ScanProgress,
+  incoming: ScanProgress,
+): ScanProgress => {
+  if (current.startedAt === incoming.startedAt) {
+    if (incoming.state === "running" && current.state !== "running") {
+      return current;
+    }
+    if (current.done > incoming.done) {
+      return current;
+    }
+  }
+  return incoming;
+};
+
 const upsertHost = (record: HostRecord): void => {
   const index = hosts.value.findIndex((entry) => entry.host === record.host);
   if (index === -1) {

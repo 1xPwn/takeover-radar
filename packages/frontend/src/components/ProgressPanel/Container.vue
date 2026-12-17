@@ -5,7 +5,13 @@ import type { ScanState } from "shared";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 
 import { useSDK } from "@/plugins/sdk";
-import { hosts, isScanning, progress, selection } from "@/state/radar";
+import {
+  applyScanProgress,
+  hosts,
+  isScanning,
+  progress,
+  selection,
+} from "@/state/radar";
 import type { TagSeverity } from "@/utils/format";
 
 const sdk = useSDK();
@@ -265,7 +271,7 @@ const startScan = async (hostList?: string[]) => {
       sdk.window.showToast(result.error, { variant: "error" });
       return;
     }
-    progress.value = result.value;
+    progress.value = applyScanProgress(progress.value, result.value);
     if (hostList !== undefined) {
       selection.value = [];
     }

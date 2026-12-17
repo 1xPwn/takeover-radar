@@ -5,7 +5,13 @@ import Tag from "primevue/tag";
 import { computed, ref, watch } from "vue";
 
 import { useSDK } from "@/plugins/sdk";
-import { hosts, isScanning, progress, refreshHosts } from "@/state/radar";
+import {
+  applyScanProgress,
+  hosts,
+  isScanning,
+  progress,
+  refreshHosts,
+} from "@/state/radar";
 import type { TagSeverity } from "@/utils/format";
 import {
   confidenceLabel,
@@ -80,7 +86,7 @@ const rescan = async () => {
       sdk.window.showToast(result.error, { variant: "error" });
       return;
     }
-    progress.value = result.value;
+    progress.value = applyScanProgress(progress.value, result.value);
     sdk.window.showToast(`Scanning ${current.host}`, { variant: "info" });
   } finally {
     rescanning.value = false;
