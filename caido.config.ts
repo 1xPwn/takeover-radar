@@ -8,7 +8,7 @@ export default defineConfig({
   id,
   name: "Takeover Radar",
   description: "Find dangling DNS records and subdomain takeover candidates with DNS resolution and HTTP fingerprinting",
-  version: "1.0.0",
+  version: "1.0.1",
   author: {
     name: "MNM",
     email: "tc-mnm@hotmail.com",

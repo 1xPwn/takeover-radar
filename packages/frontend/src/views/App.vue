@@ -33,7 +33,7 @@ onMounted(() => {
           <h1 class="text-title text-fg-strong">Takeover Radar</h1>
           <span
             class="rounded-full border border-line-subtle bg-surface-page px-1.5 text-caption font-mono text-fg-muted"
-            >v1.0.0</span
+            >v1.0.1</span
           >
           <span
             v-if="isScanning"
