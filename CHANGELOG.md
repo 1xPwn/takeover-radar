@@ -5,11 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] - 2026-12-17
+## [1.0.0] - 2026-12-30
 
 ### Added
 
 - Initial public release of Takeover Radar: subdomain takeover detection for Caido
+- Compact two-panel workspace with separate cards, a tighter gap, slimmer panel padding and a condensed scan overview
 - Host management for manual entry and one-click import of unique hostnames from project HTTP history
 - Caido scope filtering for imports and scans, with an option to disable scope-only mode
 - DNS-over-HTTPS resolution of CNAME chains up to five hops, including NXDOMAIN detection on the hostname and on the final CNAME target

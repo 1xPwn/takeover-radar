@@ -57,19 +57,23 @@ onMounted(() => {
       </div>
     </header>
 
-    <div class="flex-1 min-h-0 p-3">
-      <Splitter layout="horizontal" class="h-full border-0">
+    <div class="flex-1 min-h-0 p-2">
+      <Splitter
+        layout="horizontal"
+        class="h-full takeover-splitter"
+        :gutter-size="8"
+      >
         <SplitterPanel
           :size="28"
           :min="22"
           :max="38"
-          class="h-full pr-3 overflow-hidden min-w-80"
+          class="h-full overflow-hidden min-w-80"
           :style="configPanelStyle"
         >
           <ControlPanel />
         </SplitterPanel>
-        <SplitterPanel :size="72" :min="50" class="h-full pl-3 min-w-0">
-          <div class="h-full flex flex-col gap-3 min-h-0">
+        <SplitterPanel :size="72" :min="50" class="h-full min-w-0">
+          <div class="h-full flex flex-col gap-2 min-h-0">
             <ProgressPanel />
             <HostsTable class="flex-1 min-h-0" />
           </div>

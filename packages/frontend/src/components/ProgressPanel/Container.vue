@@ -302,9 +302,9 @@ const cancel = async () => {
 
 <template>
   <div
-    class="shrink-0 rounded border border-line-subtle bg-surface-subtle p-4 flex flex-col gap-3"
+    class="shrink-0 rounded border border-line-subtle bg-surface-subtle px-3 py-2.5 flex flex-col gap-2"
   >
-    <div class="flex items-start gap-3 flex-wrap">
+    <div class="flex items-start gap-2 flex-wrap">
       <div class="flex-1 min-w-0">
         <div class="flex items-center gap-2 flex-wrap">
           <h2 class="text-heading text-fg-strong">Scan overview</h2>
@@ -359,13 +359,13 @@ const cancel = async () => {
       </div>
     </div>
 
-    <div class="flex flex-col gap-1.5">
+    <div class="flex flex-col gap-1">
       <div class="flex items-center justify-between gap-2 text-caption">
         <span class="text-fg-muted">Progress</span>
         <span class="font-mono text-fg-strong">{{ percent }}%</span>
       </div>
       <div
-        class="h-2 rounded-full bg-surface-page overflow-hidden"
+        class="h-1.5 rounded-full bg-surface-page overflow-hidden"
         role="progressbar"
         aria-label="Scan progress"
         aria-valuemin="0"
@@ -400,21 +400,19 @@ const cancel = async () => {
       </div>
     </div>
 
-    <div class="grid grid-cols-3 gap-2">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
       <div
         v-for="stat in stats"
         :key="stat.label"
-        class="rounded border border-line-subtle bg-surface-page px-3 py-2 min-w-0"
+        class="inline-flex items-center gap-1.5 min-w-0"
       >
-        <div class="flex items-center gap-1.5 text-caption text-fg-muted">
-          <i class="fas text-fg-subtle" :class="stat.icon"></i>
-          <span>{{ stat.label }}</span>
-        </div>
-        <div class="flex items-baseline gap-1 mt-0.5">
-          <span class="text-heading font-mono" :class="toneClass(stat.tone)">{{
-            stat.value
-          }}</span>
-        </div>
+        <i class="fas text-caption text-fg-subtle" :class="stat.icon"></i>
+        <span class="text-caption text-fg-muted">{{ stat.label }}</span>
+        <span
+          class="font-mono text-body-strong"
+          :class="toneClass(stat.tone)"
+          >{{ stat.value }}</span
+        >
       </div>
     </div>
 

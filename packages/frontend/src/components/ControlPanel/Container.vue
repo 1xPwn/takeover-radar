@@ -193,14 +193,14 @@ const saveSettings = async () => {
   <div
     class="h-full min-h-0 flex flex-col rounded border border-line-subtle bg-surface-subtle overflow-hidden"
   >
-    <div class="shrink-0 px-4 py-3 border-b border-line-subtle">
+    <div class="shrink-0 px-3 py-2.5 border-b border-line-subtle">
       <h2 class="text-heading text-fg-strong">Radar controls</h2>
       <p class="text-caption text-fg-muted">
         Add hosts, import traffic and tune the scan.
       </p>
     </div>
 
-    <div class="flex-1 min-h-0 overflow-y-auto px-4 py-4 flex flex-col gap-5">
+    <div class="flex-1 min-h-0 overflow-y-auto px-3 py-3 flex flex-col gap-4">
       <section class="flex flex-col gap-2">
         <div class="flex items-center gap-2">
           <span
@@ -444,7 +444,7 @@ const saveSettings = async () => {
       </section>
     </div>
 
-    <div class="shrink-0 border-t border-line-subtle px-4 py-3">
+    <div class="shrink-0 border-t border-line-subtle px-3 py-3">
       <div v-if="dirty" class="flex flex-col gap-2">
         <Button
           label="Save settings"

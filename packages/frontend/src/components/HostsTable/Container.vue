@@ -289,10 +289,10 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    class="flex flex-col rounded border border-line-subtle bg-surface-subtle overflow-hidden"
+    class="h-full min-h-0 flex flex-col rounded border border-line-subtle bg-surface-subtle overflow-hidden"
   >
     <div
-      class="shrink-0 flex flex-col gap-2 px-4 py-3 border-b border-line-subtle"
+      class="shrink-0 flex flex-col gap-2 px-3 py-2.5 border-b border-line-subtle"
     >
       <div class="flex items-center gap-2 flex-wrap">
         <div class="relative w-56">
